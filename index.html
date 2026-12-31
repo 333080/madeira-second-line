@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Madeira · Three branches</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #07111f;
+    --surface: #101c30;
+    --fg: #e7f0fa;
+    --muted: #a8bdd0;
+    --line: #1d3558;
+    --accent: #8ebdf5;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--fg); font-family: Outfit, system-ui, sans-serif; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  main { max-width: 80rem; margin: 0 auto; min-height: 100vh; padding: 2rem 1.5rem; display: flex; flex-direction: column; }
+  header { display: flex; justify-content: space-between; gap: 1rem; border-bottom: 1px solid var(--line); padding-bottom: 1.25rem; }
+  .kicker { margin: 0; font-size: 0.875rem; font-weight: 500; letter-spacing: 0.16em; text-transform: uppercase; }
+  .accent { color: var(--accent); }
+  .muted { color: var(--muted); }
+  .question { padding-top: 2.5rem; }
+  h1 { margin: 0.75rem 0 0; font-family: Fraunces, Georgia, serif; font-weight: 500; font-size: 1.875rem; line-height: 1.05; }
+  .sub { margin: 1rem 0 0; font-size: 1rem; line-height: 1.6; color: var(--muted); }
+  .board { margin-top: 2rem; }
+  .stem, .drop { display: none; }
+  .rail { display: grid; gap: 0.75rem; border-left: 1px solid var(--accent); padding-left: 1rem; }
+  .card {
+    width: 100%; text-align: left; border-radius: 1rem; border: 1px solid var(--line);
+    background: rgba(16, 28, 48, 0.4); padding: 1.25rem;
+  }
+  .card strong { display: block; font-size: 1.125rem; font-weight: 500; }
+  .card span { display: block; margin-top: 0.5rem; font-size: 0.875rem; line-height: 1.5; color: var(--muted); }
+  .card[aria-pressed="true"] { border-color: var(--accent); background: var(--surface); }
+  .note { margin-top: 1.5rem; min-height: 6rem; border: 1px solid var(--line); border-radius: 1rem; padding: 1.25rem; }
+  .note p { margin: 0.5rem 0 0; max-width: 48rem; line-height: 1.6; }
+  @media (min-width: 640px) {
+    main { padding: 2rem; }
+    .question { padding-top: 3.5rem; }
+    h1, .sub { white-space: nowrap; }
+    h1 { font-size: 2.25rem; }
+    .stem { display: block; width: 1px; height: 1.75rem; margin: 0 auto; background: var(--accent); }
+    .fork { position: relative; }
+    .fork::before {
+      content: ""; position: absolute; top: 0; left: 16.666%; width: 66.666%; height: 1px; background: var(--accent);
+    }
+    .rail { grid-template-columns: repeat(3, 1fr); gap: 0; border: 0; padding: 0; }
+    .branch { padding: 0 0.5rem; }
+    .drop { display: block; width: 1px; height: 2rem; margin: 0 auto; background: var(--accent); }
+    .drop.dim { background: var(--line); }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <p class="kicker accent">Madeira</p>
+    <p class="kicker muted">Three branches</p>
+  </header>
+  <section class="question">
+    <p class="kicker muted">Key question</p>
+    <h1>Can Madeira win profitable value business without weakening premium?</h1>
+    <p class="sub">Should Madeira enter the lower-priced segment? If yes: which model, which customers and markets, and under which conditions. If not: why not.</p>
+  </section>
+  <section class="board" aria-label="Strategic options">
+    <div class="stem"></div>
+    <div class="fork">
+      <div class="rail" id="rail"></div>
+    </div>
+  </section>
+  <section class="note" id="note">
+    <p class="muted">Choose a branch. Nothing else is on this page yet.</p>
+  </section>
+</main>
+<script>
+const options = [
+  { id: "premium", title: "Premium only", line: "Keep today’s premium-only strategy.", ifChosen: "Do not enter the value segment. The case has to show why staying premium still holds." },
+  { id: "value", title: "Value range under Madeira", line: "An economy line under the Madeira name.", ifChosen: "Enter, but the brand stays Madeira. The case has to say which customers, which markets, and what must not slip." },
+  { id: "separate", title: "Separate secondary line", line: "Own name, own pricing, own channels.", ifChosen: "Enter beside the brand, not under it. The case has to set the fences so premium is not pulled down." }
+];
+let picked = null;
+const rail = document.getElementById("rail");
+const note = document.getElementById("note");
+function render() {
+  rail.innerHTML = options.map((option) => {
+    const selected = picked === option.id;
+    const dim = picked && !selected ? " dim" : "";
+    return `<div class="branch"><div class="drop${dim}"></div><button type="button" class="card" aria-pressed="${selected}" data-id="${option.id}"><strong>${option.title}</strong><span>${option.line}</span></button></div>`;
+  }).join("");
+  const choice = options.find((option) => option.id === picked);
+  note.innerHTML = choice
+    ? `<p class="kicker accent">${choice.title}</p><p>${choice.ifChosen}</p>`
+    : `<p class="muted">Choose a branch. Nothing else is on this page yet.</p>`;
+}
+rail.addEventListener("click", (event) => {
+  const button = event.target.closest("button");
+  if (!button) return;
+  picked = button.dataset.id;
+  render();
+});
+render();
+</script>
+</body>
+</html>
